@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import Navbar from "../components/common/Navbar";
 import NotebookCard from "../components/notebook/NotebookCard";
 import NotebookModal from "../components/notebook/NotebookModal";
+import NotebookCardSkeleton from "../components/skeletons/NotebookCardSkeleton";
 
 import {
   getNotebooks,
@@ -16,8 +17,7 @@ function Dashboard() {
   const [error, setError] = useState("");
 
   const [showModal, setShowModal] = useState(false);
-  const [selectedNotebook, setSelectedNotebook] =
-    useState(null);
+  const [selectedNotebook, setSelectedNotebook] = useState(null);
 
   useEffect(() => {
     fetchNotebooks();
@@ -44,24 +44,16 @@ function Dashboard() {
       await deleteNotebook(id);
 
       setNotebooks((prev) =>
-        prev.filter(
-          (notebook) => notebook._id !== id
-        )
+        prev.filter((notebook) => notebook._id !== id)
       );
     } catch (err) {
       console.error(err);
     }
   };
 
-  const handleEdit = async (
-    id,
-    updatedNotebook
-  ) => {
+  const handleEdit = async (id, updatedNotebook) => {
     try {
-      await updateNotebook(
-        id,
-        updatedNotebook
-      );
+      await updateNotebook(id, updatedNotebook);
 
       setNotebooks((prev) =>
         prev.map((notebook) =>
@@ -79,7 +71,7 @@ function Dashboard() {
   };
 
   return (
-    <div className="min-h-screen bg-[#0F0F1A]">
+    <div className="min-h-screen bg-[#071A2A]">
       <Navbar />
 
       <div className="p-8">
@@ -123,8 +115,8 @@ function Dashboard() {
               py-3
               rounded-xl
               bg-gradient-to-r
-              from-purple-600
-              to-pink-500
+              from-sky-600
+              to-cyan-500
               text-white
               hover:opacity-90
               transition
@@ -134,11 +126,13 @@ function Dashboard() {
           </button>
         </div>
 
-        {/* Loading */}
+        {/* Loading Skeletons */}
         {loading && (
-          <p className="text-white">
-            Loading notebooks...
-          </p>
+          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {Array.from({ length: 6 }).map((_, index) => (
+              <NotebookCardSkeleton key={index} />
+            ))}
+          </div>
         )}
 
         {/* Error */}
@@ -149,54 +143,47 @@ function Dashboard() {
         )}
 
         {/* Empty State */}
-        {!loading &&
-          !error &&
-          notebooks.length === 0 && (
-            <div
-              className="
-                text-center
-                py-20
-                text-zinc-400
-              "
-            >
-              <h2 className="text-2xl mb-2">
-                No notebooks found
-              </h2>
+        {!loading && !error && notebooks.length === 0 && (
+          <div
+            className="
+              text-center
+              py-20
+              text-zinc-400
+            "
+          >
+            <h2 className="text-2xl mb-2">
+              No notebooks found
+            </h2>
 
-              <p>
-                Create your first notebook to
-                get started.
-              </p>
-            </div>
-          )}
+            <p>
+              Create your first notebook to get started.
+            </p>
+          </div>
+        )}
 
         {/* Notebook Grid */}
-        {!loading &&
-          !error &&
-          notebooks.length > 0 && (
-            <div
-              className="
-                grid
-                md:grid-cols-2
-                lg:grid-cols-3
-                gap-6
-              "
-            >
-              {notebooks.map((notebook) => (
-                <NotebookCard
-                  key={notebook._id}
-                  notebook={notebook}
-                  onDelete={handleDelete}
-                  onEdit={(notebook) => {
-                    setSelectedNotebook(
-                      notebook
-                    );
-                    setShowModal(true);
-                  }}
-                />
-              ))}
-            </div>
-          )}
+        {!loading && !error && notebooks.length > 0 && (
+          <div
+            className="
+              grid
+              md:grid-cols-2
+              lg:grid-cols-3
+              gap-6
+            "
+          >
+            {notebooks.map((notebook) => (
+              <NotebookCard
+                key={notebook._id}
+                notebook={notebook}
+                onDelete={handleDelete}
+                onEdit={(notebook) => {
+                  setSelectedNotebook(notebook);
+                  setShowModal(true);
+                }}
+              />
+            ))}
+          </div>
+        )}
       </div>
 
       {/* Create / Edit Modal */}

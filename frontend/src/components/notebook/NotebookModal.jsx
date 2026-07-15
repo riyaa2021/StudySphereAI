@@ -9,9 +9,9 @@ import {
 } from "../../services/notebook.service";
 
 const COLORS = [
-  "#6366F1",
-  "#EC4899",
-  "#A855F7",
+  "#0EA5E9",
+  "#38BDF8",
+  "#22C55E",
   "#14B8A6",
 ];
 
@@ -198,13 +198,13 @@ function NotebookModal({
                 px-4
                 py-3
                 rounded-xl
-                bg-[#121220]
+                bg-[#0B2233]
                 border
-                border-[#2A2A40]
+                border-[#1D4E72]
                 text-white
                 outline-none
                 resize-none
-                focus:border-purple-500
+                focus:border-sky-500
               "
             />
           </div>

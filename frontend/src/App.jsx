@@ -5,6 +5,8 @@ import {
   Navigate,
 } from "react-router-dom";
 
+import { Toaster } from "sonner";
+
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 import Dashboard from "./pages/Dashboard";
@@ -77,6 +79,13 @@ function App() {
           }
         />
       </Routes>
+
+        <Toaster
+        richColors
+        theme="dark"
+        position="top-right"
+        closeButton
+    />      
     </BrowserRouter>
   );
 }

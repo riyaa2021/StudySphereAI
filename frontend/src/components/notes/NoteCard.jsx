@@ -1,1 +1,0 @@
-// NoteCard component placeholder

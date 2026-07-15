@@ -11,7 +11,7 @@ function AuthLayout({
         flex
         items-center
         justify-center
-        bg-[#0F0F1A]
+        bg-[#071A2A]
         px-4
       "
     >
@@ -19,9 +19,9 @@ function AuthLayout({
         className="
           w-full
           max-w-md
-          bg-[#1A1A2E]
+          bg-[#0D2436]
           border
-          border-[#2A2A40]
+          border-[#1D4E72]
           rounded-3xl
           p-8
           shadow-2xl
@@ -33,8 +33,8 @@ function AuthLayout({
             text-3xl
             font-bold
             bg-gradient-to-r
-            from-purple-400
-            to-pink-400
+            from-sky-400
+            to-cyan-400
             bg-clip-text
             text-transparent
             "

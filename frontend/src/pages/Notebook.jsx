@@ -1,10 +1,16 @@
 import React, { useState, useEffect, useRef } from "react";
 import { useParams } from "react-router-dom";
-
+import { toast } from "sonner";
 import Navbar from "../components/common/Navbar";
 import NotesSidebar from "../components/notes/NotesSidebar";
 import NoteEditor from "../components/notes/NoteEditor";
-import AIPanel from "../components/ai/AIPanel";
+import AIPanel from "../components/ai/AIPannel";
+import ConfirmDialog from "../components/common/ConfirmDialog";
+
+// Skeletons
+import SidebarSkeleton from "../components/skeletons/SidebarSkeleton";
+import EditorSkeleton from "../components/skeletons/EditorSkeleton";
+import AIPanelSkeleton from "../components/skeletons/AIPannelSkeleton";
 
 import { getNotebook } from "../services/notebook.service";
 import {
@@ -33,7 +39,11 @@ export default function Notebook() {
   const [searchQuery, setSearchQuery] = useState("");
 
   const [saveStatus, setSaveStatus] = useState("Saved");
-
+  
+  // Dialog State
+  const [showDeleteDialog, setShowDeleteDialog] = useState(false);
+  const [deleteLoading, setDeleteLoading] = useState(false);
+  
   // Ref for debounced auto-save timer
   const autoSaveTimer = useRef(null);
 
@@ -63,6 +73,7 @@ export default function Notebook() {
     } catch (err) {
       console.error("Failed to fetch notebook data:", err);
       setError("Failed to load notebook.");
+      toast.error("Failed to load notebook");
     } finally {
       setLoading(false);
     }
@@ -82,9 +93,11 @@ export default function Notebook() {
       // Add to notes list and select it
       setNotes((prevNotes) => [newNote, ...prevNotes]);
       setSelectedNote(newNote);
+      toast.success("Note created successfully");
       setSaveStatus("Saved");
     } catch (err) {
       console.error("Failed to create note:", err);
+      toast.error("Failed to create note");
     }
   };
 
@@ -141,41 +154,47 @@ export default function Notebook() {
       } catch (err) {
         console.error("Failed to save note:", err);
         setSaveStatus("Failed to save");
+        toast.error("Failed to save note");
       }
     }, AUTO_SAVE_DELAY);
   };
 
   // Delete the selected note
   const handleDeleteNote = async () => {
+    // Cancel pending autosave to prevent race conditions during deletion
+    if (autoSaveTimer.current) {
+      clearTimeout(autoSaveTimer.current);
+    }
+
     if (!selectedNote) return;
     const deletedId = selectedNote._id;
+    
+    setDeleteLoading(true);
+
     try {
       await deleteNote(deletedId);
 
-      // Find index of deleted note in current list
+      // FIX: Define idx before calculating the next index
       const idx = notes.findIndex((note) => note._id === deletedId);
+      const updatedNotes = notes.filter((note) => note._id !== deletedId);
 
-      // Compute the new selected note (if any)
-      let newSelected = null;
-      if (idx !== -1) {
-        if (notes.length > 1) {
-          if (idx < notes.length - 1) {
-            newSelected = notes[idx + 1];
-          } else if (idx > 0) {
-            newSelected = notes[idx - 1];
-          }
-        }
+      setNotes(updatedNotes);
+
+      if (updatedNotes.length === 0) {
+        setSelectedNote(null);
+      } else {
+        // Fallback to ensuring nextIndex doesn't exceed array length
+        const nextIndex = Math.min(Math.max(0, idx), updatedNotes.length - 1);
+        setSelectedNote(updatedNotes[nextIndex]);
       }
-
-      // Remove deleted note from state
-      setNotes((prevNotes) =>
-        prevNotes.filter((note) => note._id !== deletedId)
-      );
-
-      // Set new selected note (or null)
-      setSelectedNote(newSelected);
+      
+      toast.success("Note deleted");
     } catch (err) {
       console.error("Failed to delete note:", err);
+      toast.error("Failed to delete note");
+    } finally {
+      setDeleteLoading(false);
+      setShowDeleteDialog(false);
     }
   };
 
@@ -219,6 +238,7 @@ export default function Notebook() {
       }
     } catch (err) {
       console.error("Failed to toggle pin:", err);
+      toast.error("Failed to update pin status");
       // Revert optimistic UI on failure
       setSelectedNote((prev) =>
         prev ? { ...prev, isPinned: selectedNote.isPinned } : prev
@@ -259,8 +279,22 @@ export default function Notebook() {
   // Render loading or error state
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#0F0F1A] flex items-center justify-center">
-        <h1 className="text-white text-xl">Loading notebook...</h1>
+      <div className="min-h-screen bg-[#0F0F1A]">
+        <Navbar />
+
+        <div className="h-[calc(100vh-64px)] flex">
+          <div className="w-80 border-r border-[#2A2A40] bg-[#181825]">
+            <SidebarSkeleton />
+          </div>
+
+          <div className="flex-1">
+            <EditorSkeleton />
+          </div>
+
+          <div className="w-96 border-l border-[#2A2A40] bg-[#181825]">
+            <AIPanelSkeleton />
+          </div>
+        </div>
       </div>
     );
   }
@@ -297,7 +331,7 @@ export default function Notebook() {
             note={selectedNote}
             saveStatus={saveStatus}
             onFieldChange={handleFieldChange}
-            onDeleteNote={handleDeleteNote}
+            onOpenDeleteDialog={() => setShowDeleteDialog(true)}
             onTogglePin={handleTogglePin}
           />
         </div>
@@ -307,15 +341,18 @@ export default function Notebook() {
           <AIPanel note={selectedNote} />
         </div>
       </div>
+
+      {/* Delete Confirmation Dialog */}
+      <ConfirmDialog
+        isOpen={showDeleteDialog}
+        title="Delete Note"
+        message="This action cannot be undone."
+        confirmText="Delete"
+        cancelText="Cancel"
+        loading={deleteLoading}
+        onConfirm={handleDeleteNote}
+        onCancel={() => setShowDeleteDialog(false)}
+      />
     </div>
   );
 }
-
-/*
-Testing Checklist:
-- Create Note: new note appears and is selected
-- Edit Note: auto-save triggers and saveStatus updates
-- Delete Note: note is removed, next/previous note selected
-- Pin/Unpin: isPinned toggles correctly
-- Search Notes: filtering works by title/content
-*/

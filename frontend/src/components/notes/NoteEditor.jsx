@@ -2,7 +2,7 @@ function NoteEditor({
   note,
   saveStatus,
   onFieldChange,
-  onDeleteNote,
+  onOpenDeleteDialog,
   onTogglePin,
 }) {
   if (!note) {
@@ -57,19 +57,19 @@ function NoteEditor({
             </button>
 
             <button
-              onClick={() =>
-                onDeleteNote(note)
-              }
-              className="
-                px-4
-                py-2
-                rounded-lg
-                bg-red-500
-                text-white
-              "
-            >
-              Delete
-            </button>
+  onClick={onOpenDeleteDialog}
+  className="
+    px-4
+    py-2
+    rounded-lg
+    bg-red-500
+    text-white
+    hover:bg-red-600
+    transition
+  "
+>
+  Delete
+</button>
 
           </div>
 

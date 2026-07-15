@@ -1,1 +1,0 @@
-// SummaryBox component placeholder

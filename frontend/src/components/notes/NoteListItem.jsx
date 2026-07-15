@@ -16,8 +16,8 @@ function NoteListItem({
 
         ${
           isSelected
-            ? "bg-purple-600"
-            : "bg-[#1A1A2E] hover:bg-[#25253A]"
+            ? "bg-sky-600"
+            : "bg-[#0D2436] hover:bg-[#123D5B]"
         }
       `}
     >

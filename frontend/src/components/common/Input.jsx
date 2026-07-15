@@ -16,15 +16,15 @@ function Input({
           px-4
           py-3
           rounded-xl
-          bg-[#121220]
+          bg-[#0B2233]
           border
-          border-[#2A2A40]
+          border-[#1D4E72]
           text-white
           outline-none
           transition
-          focus:border-purple-500
+          focus:border-sky-500
           focus:ring-2
-          focus:ring-purple-500/30
+          focus:ring-sky-500/30
           placeholder:text-zinc-500
         "
       />

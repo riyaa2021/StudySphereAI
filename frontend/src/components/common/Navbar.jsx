@@ -22,9 +22,9 @@ function Navbar() {
         flex
         items-center
         justify-between
-        bg-[#1A1A2E]
+        bg-[#0B2233]
         border-b
-        border-[#2A2A40]
+        border-[#123D5B]
       "
     >
       <h1
@@ -32,8 +32,8 @@ function Navbar() {
           text-xl
           font-bold
           bg-gradient-to-r
-          from-purple-400
-          to-pink-400
+          from-sky-400
+          to-cyan-400
           bg-clip-text
           text-transparent
         "
@@ -62,9 +62,9 @@ function Navbar() {
             px-4
             py-2
             rounded-lg
-            bg-pink-600
+            bg-sky-600
             text-white
-            hover:bg-pink-700
+            hover:bg-sky-700
           "
         >
           Logout

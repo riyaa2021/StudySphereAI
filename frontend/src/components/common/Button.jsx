@@ -15,8 +15,8 @@ function Button({
         font-semibold
         text-white
         bg-gradient-to-r
-        from-purple-600
-        to-pink-500
+        from-sky-600
+        to-cyan-500
         hover:opacity-90
         transition
         disabled:opacity-50

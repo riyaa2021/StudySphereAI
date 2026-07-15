@@ -6,12 +6,12 @@ function NotebookCard({
   return (
     <div
       className="
-        bg-[#1A1A2E]
+        bg-[#0D2436]
         border
-        border-[#2A2A40]
+        border-[#1D4E72]
         rounded-2xl
         p-5
-        hover:border-purple-500
+        hover:border-sky-500
         transition
       "
     >
@@ -68,7 +68,7 @@ function NotebookCard({
             flex-1
             py-2
             rounded-lg
-            bg-purple-600
+            bg-sky-600
             text-white
           "
         >

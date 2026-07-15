@@ -22,7 +22,7 @@ function NotesSidebar({
   return (
     <div className="h-full flex flex-col">
 
-      <div className="p-5 border-b border-[#2A2A40]">
+      <div className="p-5 border-b border-[#1D4E72]">
 
         <h1
           className="
@@ -54,8 +54,8 @@ function NotesSidebar({
             py-3
             rounded-xl
             bg-gradient-to-r
-            from-purple-600
-            to-pink-500
+            from-sky-600
+            to-cyan-500
             text-white
             font-medium
           "

@@ -115,8 +115,8 @@ function Login() {
         <Link
           to="/register"
           className="
-            text-pink-400
-            hover:text-pink-300
+            text-sky-400
+            hover:text-sky-300
           "
         >
           Register

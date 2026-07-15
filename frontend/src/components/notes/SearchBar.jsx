@@ -15,12 +15,12 @@ function SearchBar({
         px-4
         py-3
         rounded-xl
-        bg-[#1A1A2E]
+        bg-[#0B2233]
         border
-        border-[#2A2A40]
+        border-[#1D4E72]
         text-white
         outline-none
-        focus:border-purple-500
+        focus:border-sky-500
       "
     />
   );

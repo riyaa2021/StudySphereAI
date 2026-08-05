@@ -15,6 +15,8 @@ const {
  summarizeNote,
 
  chatWithNote,
+ 
+	getChatHistory,
 
 } = require(
  "../controllers/ai.controller"
@@ -48,6 +50,12 @@ router.post(
  chatValidation,
 
  chatWithNote
+);
+
+router.get(
+ "/history/:noteId",
+ protect,
+ getChatHistory
 );
 
 module.exports = router;

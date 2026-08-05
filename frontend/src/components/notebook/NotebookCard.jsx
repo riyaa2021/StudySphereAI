@@ -1,8 +1,13 @@
-function NotebookCard({
+import React from "react";
+import { useNavigate } from "react-router-dom";
+
+import {Navigate} from "react-router-dom";
+export default function NotebookCard({
   notebook,
   onEdit,
   onDelete,
 }) {
+  const navigate = useNavigate();
   return (
     <div
       className="
@@ -71,6 +76,9 @@ function NotebookCard({
             bg-sky-600
             text-white
           "
+          onClick={() =>
+        navigate(`/notebooks/${notebook._id}`)
+    }
         >
           Open
         </button>
@@ -91,18 +99,8 @@ function NotebookCard({
         </button>
 
         <button
-          onClick={() =>
-            onDelete(
-              notebook._id
-            )
-          }
-          className="
-            px-4
-            py-2
-            rounded-lg
-            bg-red-500
-            text-white
-          "
+          onClick={() => onDelete(notebook._id)}
+          className="px-3 py-1.5 rounded-md bg-teal-500 hover:bg-teal-600 text-white text-sm transition"
         >
           Delete
         </button>
@@ -111,4 +109,3 @@ function NotebookCard({
   );
 }
 
-export default NotebookCard;

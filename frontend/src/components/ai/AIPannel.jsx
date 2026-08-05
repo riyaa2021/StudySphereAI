@@ -11,9 +11,11 @@ import {
 function AIPanel({ note }) {
   const [messages, setMessages] = useState([]);
   const [question, setQuestion] = useState("");
+
   const [historyLoading, setHistoryLoading] = useState(false);
   const [summaryLoading, setSummaryLoading] = useState(false);
   const [chatLoading, setChatLoading] = useState(false);
+
   const [loadingType, setLoadingType] = useState(null);
 
   useEffect(() => {
@@ -22,45 +24,45 @@ function AIPanel({ note }) {
       return;
     }
 
+    // Only reload history when the selected note id changes
     loadHistory();
-  }, [note]);
+  }, [note?._id]);
 
   const loadHistory = async () => {
     try {
       setMessages([]);
-      setLoading(true);
+      setHistoryLoading(true);
       setLoadingType("history");
 
-      const response = await getChatHistory(note._id);
+      const historyData = await getChatHistory(note._id);
 
-      const formattedMessages =
-        response.data.flatMap((item) => [
-          {
-            id: `${item._id}-user`,
-            role: "user",
-            type: item.type,
-            content: item.prompt,
-          },
-          {
-            id: `${item._id}-assistant`,
-            role: "assistant",
-            type: item.type,
-            content: item.response,
-          },
-        ]);
+      const formattedMessages = historyData.flatMap((item) => [
+        {
+          id: `${item._id}-user`,
+          role: "user",
+          type: item.type,
+          content: item.prompt,
+        },
+        {
+          id: `${item._id}-assistant`,
+          role: "assistant",
+          type: item.type,
+          content: item.response,
+        },
+      ]);
 
       setMessages(formattedMessages);
     } catch (err) {
       console.error(err);
       toast.error("Failed to load AI history");
     } finally {
-      setLoading(false);
+      setHistoryLoading(false);
       setLoadingType(null);
     }
   };
 
   const handleSummarize = async () => {
-    if (!note || loading) return;
+    if (!note || summaryLoading) return;
 
     const userMessage = {
       id: Date.now(),
@@ -72,16 +74,16 @@ function AIPanel({ note }) {
     setMessages((prev) => [...prev, userMessage]);
 
     try {
-      setLoading(true);
+      setSummaryLoading(true);
       setLoadingType("summary");
 
-      const response = await summarizeNote(note._id);
+      const summary = await summarizeNote(note._id);
 
       const aiMessage = {
         id: Date.now() + 1,
         role: "assistant",
         type: "summary",
-        content: response.data,
+        content: summary,
       };
 
       setMessages((prev) => [...prev, aiMessage]);
@@ -103,7 +105,7 @@ function AIPanel({ note }) {
         },
       ]);
     } finally {
-      setLoading(false);
+      setSummaryLoading(false);
       setLoadingType(null);
     }
   };
@@ -113,7 +115,7 @@ function AIPanel({ note }) {
 
     if (!question.trim()) return;
 
-    if (loading) return;
+    if (chatLoading) return;
 
     const prompt = question.trim();
 
@@ -129,7 +131,7 @@ function AIPanel({ note }) {
     setQuestion("");
 
     try {
-      setLoading(true);
+      setChatLoading(true);
       setLoadingType("chat");
 
       const response = await chatWithNote(
@@ -141,7 +143,7 @@ function AIPanel({ note }) {
         id: Date.now() + 1,
         role: "assistant",
         type: "chat",
-        content: response.data,
+        content: response,
       };
 
       setMessages((prev) => [...prev, aiMessage]);
@@ -161,7 +163,7 @@ function AIPanel({ note }) {
         },
       ]);
     } finally {
-      setLoading(false);
+      setChatLoading(false);
       setLoadingType(null);
     }
   };
@@ -178,7 +180,6 @@ function AIPanel({ note }) {
     <div className="flex h-full flex-col">
 
       {/* Header */}
-
       <div className="border-b border-[#2A2A40] p-4">
         <h2 className="text-lg font-semibold text-white">
           AI Assistant
@@ -189,8 +190,7 @@ function AIPanel({ note }) {
         </p>
       </div>
 
-      {/* Summary */}
-
+      {/* Summary Button */}
       <div className="border-b border-[#2A2A40] p-4">
         <button
           onClick={handleSummarize}
@@ -217,45 +217,42 @@ function AIPanel({ note }) {
       </div>
 
       {/* Chat */}
-
       <div className="flex-1 overflow-hidden">
-        <ChatHistory
-          messages={messages}
-          disabled={chatLoading}
-        />
+        {historyLoading ? (
+          <div className="flex h-full items-center justify-center text-zinc-400">
+            Loading AI History...
+          </div>
+        ) : (
+          <ChatHistory
+            messages={messages}
+            loading={chatLoading}
+          />
+        )}
       </div>
 
       {/* Input */}
-
       <div className="border-t border-[#1D4E72] p-4">
         <div className="flex gap-2">
           <textarea
             rows={2}
-            onKeyDown={(e) => {
-
-    if (
-        e.key === "Enter" &&
-        !e.shiftKey
-    ) {
-        e.preventDefault();
-        handleSend();
-    }
-
-}}
-            type="text"
             value={question}
-            disabled={loading}
+            disabled={chatLoading}
             onChange={(e) =>
               setQuestion(e.target.value)
             }
             onKeyDown={(e) => {
-              if (e.key === "Enter") {
+              if (
+                e.key === "Enter" &&
+                !e.shiftKey
+              ) {
+                e.preventDefault();
                 handleSend();
               }
             }}
             placeholder="Ask AI anything..."
             className="
               flex-1
+              resize-none
               rounded-lg
               border
               border-[#1D4E72]
@@ -271,7 +268,8 @@ function AIPanel({ note }) {
           <button
             onClick={handleSend}
             disabled={
-              loading || !question.trim()
+              chatLoading ||
+              !question.trim()
             }
             className="
               rounded-lg
@@ -286,7 +284,9 @@ function AIPanel({ note }) {
               disabled:opacity-50
             "
           >
-            Send
+            {loadingType === "chat"
+              ? "Sending..."
+              : "Send"}
           </button>
         </div>
       </div>

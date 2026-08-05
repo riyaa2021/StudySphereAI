@@ -35,7 +35,7 @@ function ChatHistory({
   }
 
   return (
-    <div className="flex flex-col gap-4 overflow-y-auto px-4 py-4">
+    <div className="flex flex-col gap-4 overflow-y-auto px-4 py-4 h-full">
       {messages.map((message) => (
         <ChatMessage
           key={message.id}

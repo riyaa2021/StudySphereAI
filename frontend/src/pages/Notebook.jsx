@@ -3,6 +3,7 @@ import { useParams } from "react-router-dom";
 import { toast } from "sonner";
 import Navbar from "../components/common/Navbar";
 import NotesSidebar from "../components/notes/NotesSidebar";
+import StudyTimer from "../components/study/StudyTimer";
 import NoteEditor from "../components/notes/NoteEditor";
 import AIPanel from "../components/ai/AIPannel";
 import ConfirmDialog from "../components/common/ConfirmDialog";
@@ -27,7 +28,8 @@ const AUTO_SAVE_DELAY = 1000;
 
 export default function Notebook() {
   const { id: notebookId } = useParams();
-
+  console.log("Params:", useParams());
+console.log("NotebookId:", notebookId);
   // State variables
   const [notebook, setNotebook] = useState(null);
   const [notes, setNotes] = useState([]);
@@ -53,20 +55,20 @@ export default function Notebook() {
       setLoading(true);
       setError("");
 
-      const [notebookResponse, notesResponse] = await Promise.all([
+      const [notebookData, notesData] = await Promise.all([
         getNotebook(notebookId),
         getNotesByNotebook(notebookId),
       ]);
 
       // Set notebook metadata
-      setNotebook(notebookResponse.data);
+      setNotebook(notebookData);
 
       // Set notes array (default to empty array)
-      setNotes(notesResponse.data || []);
+      setNotes(notesData || []);
 
       // Select first note by default if available
-      if (notesResponse.data && notesResponse.data.length > 0) {
-        setSelectedNote(notesResponse.data[0]);
+      if (notesData && notesData.length > 0) {
+        setSelectedNote(notesData[0]);
       } else {
         setSelectedNote(null);
       }
@@ -82,13 +84,12 @@ export default function Notebook() {
   // Create a new note and select it
   const handleCreateNote = async () => {
     try {
-      const response = await createNote({
+      const newNote = await createNote({
         title: "New Note",
-        content: "",
+        content: "start writing...",
         notebookId: notebookId,
         tags: [],
       });
-      const newNote = response.data;
 
       // Add to notes list and select it
       setNotes((prevNotes) => [newNote, ...prevNotes]);
@@ -136,12 +137,11 @@ export default function Notebook() {
     // Debounce updateNote API call
     autoSaveTimer.current = setTimeout(async () => {
       try {
-        const response = await updateNote(updatedNote._id, {
+        const savedNote = await updateNote(updatedNote._id, {
           title: updatedNote.title,
           content: updatedNote.content,
           tags: updatedNote.tags,
         });
-        const savedNote = response.data;
 
         // Update state with response data
         setSelectedNote(savedNote);
@@ -215,8 +215,7 @@ export default function Notebook() {
 
     try {
       if (willPin) {
-        const response = await pinNote(noteId);
-        const saved = response.data;
+        const saved = await pinNote(noteId);
         // Update with API response (id & isPinned)
         const newNote = { ...updatedNote, isPinned: saved.isPinned };
         setSelectedNote(newNote);
@@ -226,9 +225,8 @@ export default function Notebook() {
           )
         );
       } else {
-        const response = await unpinNote(noteId);
-        const saved = response.data;
-        const newNote = { ...updatedNote, isPinned: saved.isPinned };
+      const saved = await unpinNote(noteId);
+      const newNote = { ...updatedNote, isPinned: saved.isPinned };
         setSelectedNote(newNote);
         setNotes((prev) =>
           prev.map((note) =>
@@ -314,6 +312,7 @@ export default function Notebook() {
       <div className="h-[calc(100vh-64px)] flex">
         {/* Sidebar */}
         <div className="w-80 border-r border-[#2A2A40] bg-[#181825]">
+          <StudyTimer notebookId={notebookId} />
           <NotesSidebar
             notebook={notebook}
             notes={filteredNotes}

@@ -7,6 +7,9 @@ const ApiResponse =
 const aiService =
  require("../services/ai.service");
 
+const chatHistoryService =
+ require("../services/chatHistory.service");
+
 const summarizeNote =
  asyncHandler(
   async(req,res)=>{
@@ -51,10 +54,34 @@ const chatWithNote =
 
   }
  );
+
+const getChatHistory =
+ asyncHandler(
+  async(req,res)=>{
+
+   const chats =
+    await chatHistoryService
+     .getChatsByNote(
+      req.params.noteId,
+      req.user._id
+     );
+
+   res.status(200).json(
+    new ApiResponse(
+     200,
+     "Chat history fetched",
+     chats
+    )
+   );
+
+  }
+ );
 module.exports = {
 
  summarizeNote,
 
  chatWithNote,
+
+  getChatHistory,
 
 };

@@ -11,6 +11,7 @@ import Login from "./pages/Login";
 import Register from "./pages/Register";
 import Dashboard from "./pages/Dashboard";
 import Notebook from "./pages/Notebook";
+import Productivity from "./pages/Productivity";
 
 import ProtectedRoute from "./routes/ProtectedRoute";
 import PublicRoute from "./routes/PublicRoute";
@@ -60,6 +61,15 @@ function App() {
         />
 
         <Route
+          path="/productivity"
+          element={
+            <ProtectedRoute>
+              <Productivity />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
           path="/notebooks/:id"
           element={
             <ProtectedRoute>
@@ -91,3 +101,8 @@ function App() {
 }
 
 export default App;
+
+//BrowserRouter is the engine that makes routing work. It connects your React app to the browser's URL history.
+//Routes: A container that looks at the current URL and decides which of its child Route components should be rendered.
+//Route: Defines a single URL path and specifies what component should show up when the user visits that path.
+//Navigate: A component that instantly redirects the user to a different URL as soon as it is rendered.

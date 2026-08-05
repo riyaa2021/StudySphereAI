@@ -6,12 +6,12 @@ export const getNotebooks = async () => {
     "/notebooks"
   );
 
-  return response.data;
+  return response.data.data;
 };
 
 export const getNotebook = async (id) => {
   const response = await api.get(`/notebooks/${id}`);
-  return response.data;
+  return response.data.data;
 };
 
 export const createNotebook = async (
@@ -21,20 +21,18 @@ export const createNotebook = async (
     "/notebooks",
     notebookData
   );
-
-  return response.data;
+  return response.data.data;
 };
 
 export const updateNotebook = async (
   id,
   notebookData
 ) => {
-  const response = await api.patch(
+  const response = await api.put(
     `/notebooks/${id}`,
     notebookData
   );
-
-  return response.data;
+  return response.data.data;
 };
 
 export const deleteNotebook = async (
@@ -43,6 +41,5 @@ export const deleteNotebook = async (
   const response = await api.delete(
     `/notebooks/${id}`
   );
-
-  return response.data;
+  return response.data.data;
 };

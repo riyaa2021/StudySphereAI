@@ -1,2 +1,17 @@
 @import "tailwindcss";
 
+/* Global base styles to ensure app background covers entire viewport */
+html, body, #root {
+	height: 100%;
+	margin: 0;
+	background-color: #0F0F1A;
+	color: #e6eef6;
+}
+
+/* Prevent white flash when overscrolling */
+body {
+	-webkit-font-smoothing: antialiased;
+	-moz-osx-font-smoothing: grayscale;
+	overscroll-behavior-y: contain;
+}
+

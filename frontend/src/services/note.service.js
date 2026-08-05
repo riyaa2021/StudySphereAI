@@ -7,7 +7,7 @@ export const createNote = async (noteData) => {
     noteData
   );
 
-  return response.data;
+  return response.data.data;
 };
 
 export const getNotesByNotebook = async (
@@ -17,7 +17,7 @@ export const getNotesByNotebook = async (
     `/notebooks/${notebookId}/notes`
   );
 
-  return response.data;
+  return response.data.data;
 };
 
 export const getNote = async (id) => {
@@ -25,19 +25,19 @@ export const getNote = async (id) => {
     `/notes/${id}`
   );
 
-  return response.data;
+  return response.data.data;
 };
 
 export const updateNote = async (
   id,
   noteData
 ) => {
-  const response = await api.patch(
+  const response = await api.put(
     `/notes/${id}`,
     noteData
   );
 
-  return response.data;
+  return response.data.data;
 };
 
 export const deleteNote = async (id) => {
@@ -45,7 +45,7 @@ export const deleteNote = async (id) => {
     `/notes/${id}`
   );
 
-  return response.data;
+  return response.data.data;
 };
 
 export const pinNote = async (id) => {
@@ -53,7 +53,7 @@ export const pinNote = async (id) => {
     `/notes/${id}/pin`
   );
 
-  return response.data;
+  return response.data.data;
 };
 
 export const unpinNote = async (id) => {
@@ -61,7 +61,7 @@ export const unpinNote = async (id) => {
     `/notes/${id}/unpin`
   );
 
-  return response.data;
+  return response.data.data;
 };
 
 export const searchNotes = async (
@@ -71,5 +71,5 @@ export const searchNotes = async (
     `/notes/search?q=${query}`
   );
 
-  return response.data;
+  return response.data.data;
 };

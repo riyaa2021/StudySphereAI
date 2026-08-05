@@ -6,7 +6,7 @@ const register = async (userData) => {
     userData
   );
 
-  return response.data;
+  return response.data.data;
 };
 
 const login = async (credentials) => {
@@ -15,13 +15,13 @@ const login = async (credentials) => {
     credentials
   );
 
-  return response.data;
+  return response.data.data;
 };
 
 const getCurrentUser = async () => {
   const response = await api.get("/auth/me");
 
-  return response.data;
+  return response.data.data;
 };
 
 export {

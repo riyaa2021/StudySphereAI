@@ -57,19 +57,11 @@ function NoteEditor({
             </button>
 
             <button
-  onClick={onOpenDeleteDialog}
-  className="
-    px-4
-    py-2
-    rounded-lg
-    bg-red-500
-    text-white
-    hover:bg-red-600
-    transition
-  "
->
-  Delete
-</button>
+              onClick={onOpenDeleteDialog}
+              className="px-3 py-1.5 rounded-md bg-teal-500 hover:bg-teal-600 text-white text-sm transition"
+            >
+              Delete
+            </button>
 
           </div>
 

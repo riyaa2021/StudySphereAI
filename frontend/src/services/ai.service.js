@@ -4,8 +4,7 @@ export const summarizeNote = async (noteId) => {
   const response = await api.post("/ai/summarize", {
     noteId,
   });
-
-  return response.data;
+  return response.data.data;
 };
 
 export const chatWithNote = async (
@@ -16,8 +15,7 @@ export const chatWithNote = async (
     noteId,
     question,
   });
-
-  return response.data;
+  return response.data.data;
 };
 
 export const getChatHistory = async (
@@ -26,6 +24,5 @@ export const getChatHistory = async (
   const response = await api.get(
     `/ai/history/${noteId}`
   );
-
-  return response.data;
+  return response.data.data;
 };
